@@ -2026,65 +2026,6 @@ class AlasGUI(Frame):
         self.task_handler.add(update_switch.g(), 1)
         self.task_handler.add(update_switch.g(), 1)
         
-        # 公告检查功能
-        self._last_announcement_id = None
-        
-        def check_and_push_announcement():
-            """检查公告并推送到前端"""
-            logger.info("开始检查公告...")  # DEBUG
-            try:
-                from module.base.api_client import ApiClient
-                data = ApiClient.get_announcement(timeout=10)
-                logger.info(f"API返回数据: {bool(data)}") # DEBUG
-                
-                if data:
-                    announcement_id = data.get('announcementId')
-                    logger.info(f"公告ID: {announcement_id}, 上次ID: {self._last_announcement_id}") # DEBUG
-                    
-                    # 只有当ID不同时才推送
-                    if announcement_id and announcement_id != self._last_announcement_id:
-                        # 检查浏览器是否已看过
-                        try:
-                            announcement_id_json = json.dumps(announcement_id)
-                            has_shown = eval_js(f"window.alasHasBeenShown({announcement_id_json})")
-                            logger.info(f"浏览器是否已看过: {has_shown}") # DEBUG
-                            if has_shown:
-                                self._last_announcement_id = announcement_id
-                                return
-                        except Exception as e:
-                            logger.error(f"JS检查失败: {e}") # DEBUG
-                            pass
-
-                        title_json = json.dumps(data.get('title', ''))
-                        content_json = json.dumps(data.get('content', ''))
-                        announcement_id_json = json.dumps(announcement_id)
-                        url_json = json.dumps(data.get('url', ''))
-                        
-                        logger.info(f"准备推送公告: {data.get('title')}") # DEBUG
-                        run_js(f"window.alasShowAnnouncement({title_json}, {content_json}, {announcement_id_json}, {url_json});")
-                        self._last_announcement_id = announcement_id
-            except Exception as e:
-                logger.error(f"公告检查异常: {e}")
-                import traceback
-                traceback.print_exc()
-
-        # 定期公告检查生成器
-        def announcement_checker():
-            logger.info("公告检查任务启动") # DEBUG
-            th = yield  # 获取任务处理器引用
-            # 首次检查
-            check_and_push_announcement()
-            # 设置后续检查间隔为30秒
-            th._task.delay = 30
-            yield
-            while True:
-                logger.info("执行定期公告检查") # DEBUG
-                check_and_push_announcement()
-                yield
-
-        # 添加公告检查任务（初始延迟5秒）
-        self.task_handler.add(announcement_checker(), delay=5)
-        
         # 启动任务处理器
         self.task_handler.start()
 

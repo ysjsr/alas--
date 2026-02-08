@@ -175,8 +175,9 @@ class Cl1DataSubmitter:
         Returns:
             是否提交成功
         """
-        # 委托给ApiClient处理
-        ApiClient.submit_cl1_data(data, timeout=timeout)
+        # 委托给ApiClient处理 - 已禁用数据上报功能
+        # ApiClient.submit_cl1_data(data, timeout=timeout)
+        logger.info('CL1 data submission has been disabled')
         return True
     
     def should_submit(self) -> bool:

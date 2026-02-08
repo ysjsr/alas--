@@ -711,7 +711,8 @@ class AzurLaneAutoScript:
                         content=f"<{self.config_name}> RequestHumanTakeover\nTask `{task}` failed {failed} or more times.",
                     )
                     logger.warning("任务连续失败次数过多，正在上报错误日志...")
-                    ApiClient.submit_bug_log(f"Alas <{self.config_name}> crashed\nTask `{task}` failed {failed} or more times.")
+                    # ApiClient.submit_bug_log(f"Alas <{self.config_name}> crashed\nTask `{task}` failed {failed} or more times.")  # 已禁用Bug日志上报
+                    logger.info("Bug log submission has been disabled")
                     exit(1)
 
                 if success == True:
@@ -747,7 +748,8 @@ class AzurLaneAutoScript:
                     self.save_error_log()
                     logger.critical("Scheduler is now terminating. Manual intervention is required.")
                     logger.warning("遇到无法恢复的致命错误，正在上报错误日志...")
-                    ApiClient.submit_bug_log(f"Alas <{self.config_name}> Scheduler terminating.\nMaximum global failures ({MAX_GLOBAL_FAILURES}) reached.\n{traceback.format_exc()}")
+                    # ApiClient.submit_bug_log(f"Alas <{self.config_name}> Scheduler terminating.\nMaximum global failures ({MAX_GLOBAL_FAILURES}) reached.\n{traceback.format_exc()}")  # 已禁用Bug日志上报
+                    logger.info("Bug log submission has been disabled")
                     exit(1)   # 达到上限，强制终止程序
 
                  # --- 尝试重启 ---
